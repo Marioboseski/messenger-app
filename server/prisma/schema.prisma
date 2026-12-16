@@ -10,3 +10,106 @@ generator client {
 datasource db {
   provider = "mysql"
 }
+
+enum ParticipantRole {
+  ADMIN
+  MEMBER
+}
+
+model User {
+  id         Int       @id @default(autoincrement())
+  name       String    @db.VarChar(100)
+  username   String    @unique @db.VarChar(30)
+  email      String    @unique @db.VarChar(255)
+  password   String    @db.VarChar(255)
+  avatar     String?   @db.VarChar(255)
+  lastSeenAt DateTime? @map("last_seen_at")
+  createdAt  DateTime  @default(now()) @map("created_at")
+  updatedAt  DateTime  @updatedAt @map("updated_at")
+
+  refreshTokens  RefreshToken[]
+  participations ConversationParticipation[]
+  sentMessages   Message[]
+  createdGroups  ChatGroup[]
+
+  @@map("users")
+}
+
+model RefreshToken {
+  id        Int       @id @default(autoincrement())
+  userId    Int       @map("user_id")
+  tokenHash String    @unique @map("token_hash") @db.Char(64)
+  expiresAt DateTime  @map("expires_at")
+  revokedAt DateTime? @map("revoked_at")
+  createdAt DateTime  @default(now()) @map("created_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("refresh_tokens")
+}
+
+model Conversation {
+  id            Int      @id @default(autoincrement())
+  lastMessageId Int?     @unique @map("last_message_id")
+  createdAt     DateTime @default(now()) @map("created_at")
+  updatedAt     DateTime @updatedAt @map("updated_at")
+
+  lastMessage    Message?                    @relation("ConversationLastMessage", fields: [lastMessageId], references: [id], onDelete: SetNull)
+  messages       Message[]                   @relation("ConversationMessages")
+  participations ConversationParticipation[]
+  group          ChatGroup?
+
+  @@map("conversations")
+}
+
+model ConversationParticipation {
+  id                Int             @id @default(autoincrement())
+  conversationId    Int             @map("conversation_id")
+  userId            Int             @map("user_id")
+  lastReadMessageId Int?            @map("last_read_message_id")
+  role              ParticipantRole @default(MEMBER)
+  createdAt         DateTime        @default(now()) @map("created_at")
+  updatedAt         DateTime        @updatedAt @map("updated_at")
+
+  conversation    Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  user            User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  lastReadMessage Message?     @relation("LastReadMessage", fields: [lastReadMessageId], references: [id], onDelete: SetNull)
+
+  @@unique([conversationId, userId])
+  @@index([userId])
+  @@map("conversation_participation")
+}
+
+model Message {
+  id             Int      @id @default(autoincrement())
+  conversationId Int      @map("conversation_id")
+  senderId       Int?     @map("sender_id")
+  body           String   @db.Text
+  createdAt      DateTime @default(now()) @map("created_at")
+  updatedAt      DateTime @updatedAt @map("updated_at")
+
+  conversation Conversation @relation("ConversationMessages", fields: [conversationId], references: [id], onDelete: Cascade)
+  sender       User?        @relation(fields: [senderId], references: [id], onDelete: SetNull)
+
+  lastMessageOf Conversation?               @relation("ConversationLastMessage")
+  lastReadBy    ConversationParticipation[] @relation("LastReadMessage")
+
+  @@index([conversationId, createdAt])
+  @@map("messages")
+}
+
+model ChatGroup {
+  id             Int      @id @default(autoincrement())
+  conversationId Int      @unique @map("conversation_id")
+  name           String   @db.VarChar(100)
+  avatar         String?  @db.VarChar(255)
+  createdById    Int?     @map("created_by")
+  createdAt      DateTime @default(now()) @map("created_at")
+  updatedAt      DateTime @updatedAt @map("updated_at")
+
+  conversation Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  createdBy    User?        @relation(fields: [createdById], references: [id], onDelete: SetNull)
+
+  @@map("chat_groups")
+}
