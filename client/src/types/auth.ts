@@ -1,0 +1,22 @@
+export type RegisterInput = {
+  name: string;
+  username: string;
+  email: string;
+  password: string;
+};
+
+export type User = {
+  id: number;
+  name: string;
+  username: string;
+  email: string;
+  avatar: string | null;
+  lastSeenAt: string | null;
+  createdAt: string;
+};
+
+export type AuthResponse = {
+  user: User;
+  accessToken: string;
+  refreshToken: string;
+};
