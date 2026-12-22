@@ -1,15 +1,8 @@
 import { useState } from "react";
-import {
-  KeyboardAvoidingView,
-  Platform,
-  Pressable,
-  ScrollView,
-  Text,
-  View,
-} from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
-
+import { AuthFooterLink } from "@/components/auth/auth-footer-link";
+import { AuthScreen } from "@/components/auth/auth-screen";
 import { FormField } from "@/components/auth/form-field";
+import { PrimaryButton } from "@/components/auth/primary-button";
 import { register } from "@/services/authService";
 import type { RegisterInput } from "@/types/auth";
 
@@ -41,77 +34,54 @@ export default function RegisterScreen() {
   };
 
   return (
-    <SafeAreaView className="flex-1 bg-background">
-      <KeyboardAvoidingView
-        className="flex-1"
-        behavior={Platform.OS === "ios" ? "padding" : undefined}
-      >
-        <ScrollView
-          contentContainerClassName="flex-grow px-6 py-10"
-          keyboardShouldPersistTaps="handled"
-        >
-          <View className="mb-6 h-14 w-14 items-center justify-center rounded-2xl bg-primary">
-            <Text className="text-2xl text-white">💬</Text>
-          </View>
+    <AuthScreen
+      title="Create account"
+      subtitle="Sign up to start chatting."
+      footer={
+        <AuthFooterLink question="Already have an account?" linkText="Sign in" href="/login" />
+      }
+    >
+      <FormField
+        label="Full name"
+        placeholder="John Smith"
+        value={form.name}
+        onChangeText={updateField("name")}
+        autoComplete="name"
+        textContentType="name"
+      />
+      <FormField
+        label="Username"
+        placeholder="john.smith"
+        value={form.username}
+        onChangeText={updateField("username")}
+        autoCapitalize="none"
+        autoCorrect={false}
+        autoComplete="username"
+        textContentType="username"
+      />
+      <FormField
+        label="Email"
+        placeholder="name@example.com"
+        value={form.email}
+        onChangeText={updateField("email")}
+        autoCapitalize="none"
+        autoCorrect={false}
+        keyboardType="email-address"
+        autoComplete="email"
+        textContentType="emailAddress"
+      />
+      <FormField
+        label="Password"
+        placeholder="At least 8 characters"
+        value={form.password}
+        onChangeText={updateField("password")}
+        secureTextEntry
+        autoCapitalize="none"
+        autoComplete="new-password"
+        textContentType="newPassword"
+      />
 
-          <Text className="text-3xl font-bold text-ink">Create account</Text>
-          <Text className="mt-2 text-base text-muted">
-            Sign up to start chatting.
-          </Text>
-
-          <View className="mt-8 gap-5">
-            <FormField
-              label="Full name"
-              placeholder="John Smith"
-              value={form.name}
-              onChangeText={updateField("name")}
-              autoComplete="name"
-              textContentType="name"
-            />
-            <FormField
-              label="Username"
-              placeholder="john.smith"
-              value={form.username}
-              onChangeText={updateField("username")}
-              autoCapitalize="none"
-              autoCorrect={false}
-              autoComplete="username"
-              textContentType="username"
-            />
-            <FormField
-              label="Email"
-              placeholder="name@example.com"
-              value={form.email}
-              onChangeText={updateField("email")}
-              autoCapitalize="none"
-              autoCorrect={false}
-              keyboardType="email-address"
-              autoComplete="email"
-              textContentType="emailAddress"
-            />
-            <FormField
-              label="Password"
-              placeholder="At least 8 characters"
-              value={form.password}
-              onChangeText={updateField("password")}
-              secureTextEntry
-              autoCapitalize="none"
-              autoComplete="new-password"
-              textContentType="newPassword"
-            />
-          </View>
-
-          <Pressable
-            onPress={handleSubmit}
-            disabled={isSubmitting}
-            className={`mt-8 h-14 items-center justify-center rounded-2xl bg-primary active:opacity-80 ${isSubmitting ? "opacity-60" : ""}`}
-          >
-            <Text className="text-base font-semibold text-white">
-              {isSubmitting ? "Creating account..." : "Sign up"}
-            </Text>
-          </Pressable>
-        </ScrollView>
-      </KeyboardAvoidingView>
-    </SafeAreaView>
+      <PrimaryButton title="Sign up" onPress={handleSubmit} loading={isSubmitting} />
+    </AuthScreen>
   );
 }
