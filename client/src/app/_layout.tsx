@@ -1,18 +1,30 @@
 import { DarkTheme, DefaultTheme, ThemeProvider } from 'expo-router';
 import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
+import { useEffect } from 'react';
 import { useColorScheme } from 'react-native';
 import "../global.css";
 
 import { AnimatedSplashOverlay } from '@/components/animated-icon';
+import { useAuthStore } from '@/stores/auth-store';
 
 SplashScreen.preventAutoHideAsync();
 
-// TODO: replace with the real auth state (Zustand store) after the refactor.
-const isLoggedIn = false;
-
 export default function RootLayout() {
   const colorScheme = useColorScheme();
+  const status = useAuthStore((state) => state.status);
+  const restoreSession = useAuthStore((state) => state.restoreSession);
+
+  useEffect(() => {
+    restoreSession();
+  }, [restoreSession]);
+
+  if (status === 'loading') {
+    return null;
+  }
+
+  const isLoggedIn = status === 'authenticated';
+
   return (
     <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
       <AnimatedSplashOverlay />

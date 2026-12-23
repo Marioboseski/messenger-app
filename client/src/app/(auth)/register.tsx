@@ -4,6 +4,7 @@ import { AuthScreen } from "@/components/auth/auth-screen";
 import { FormField } from "@/components/auth/form-field";
 import { PrimaryButton } from "@/components/auth/primary-button";
 import { register } from "@/services/authService";
+import { useAuthStore } from "@/stores/auth-store";
 import type { RegisterInput } from "@/types/auth";
 
 const initialForm: RegisterInput = {
@@ -16,8 +17,8 @@ const initialForm: RegisterInput = {
 export default function RegisterScreen() {
   const [form, setForm] = useState<RegisterInput>(initialForm);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const signIn = useAuthStore((state) => state.signIn);
 
-  // Returns a handler for one field: updateField("email") gives (text) => sets form.email
   const updateField = (field: keyof RegisterInput) => (text: string) => {
     setForm((prev) => ({ ...prev, [field]: text }));
   };
@@ -25,9 +26,11 @@ export default function RegisterScreen() {
   const handleSubmit = async () => {
     setIsSubmitting(true);
     try {
-      const result = await register(form);
-      // TODO: save tokens and user (Zustand + SecureStore) and go to the chats
-      console.log("Register result:", result);
+      const session = await register(form);
+      await signIn(session);
+    } catch (error) {
+  
+      console.warn("Register failed:", error instanceof Error ? error.message : error);
     } finally {
       setIsSubmitting(false);
     }

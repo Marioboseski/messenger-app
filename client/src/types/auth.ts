@@ -20,8 +20,11 @@ export type User = {
   createdAt: string;
 };
 
-export type AuthResponse = {
-  user: User;
+export type AuthTokens = {
   accessToken: string;
   refreshToken: string;
+};
+
+export type AuthResponse = AuthTokens & {
+  user: User;
 };
