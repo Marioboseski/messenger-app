@@ -1,6 +1,7 @@
 import { create } from "zustand";
 
 import { ApiError } from "@/lib/api-error";
+import { queryClient } from "@/lib/query-client";
 import { tokenStorage } from "@/lib/token-storage";
 import * as authService from "@/services/authService";
 import type { AuthResponse, AuthTokens, User } from "@/types/auth";
@@ -39,6 +40,7 @@ export const useAuthStore = create<AuthState>()((set) => ({
 
     await tokenStorage.clearRefreshToken();
     set({ status: "unauthenticated", user: null, accessToken: null });
+    queryClient.clear();
 
     if (refreshToken) {
       await authService.logout(refreshToken).catch(() => {});
