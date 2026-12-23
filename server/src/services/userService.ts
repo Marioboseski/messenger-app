@@ -1,4 +1,5 @@
 import { prisma } from "../lib/prisma.js";
+import { publicUserSelect } from "../types/auth.js";
 
 const publicProfileSelect = {
   id: true,
@@ -26,5 +27,18 @@ export function getUserById(id: number) {
   return prisma.user.findUnique({
     where: { id },
     select: publicProfileSelect,
+  });
+}
+
+export type UpdateMeData = {
+  name?: string;
+  username?: string;
+};
+
+export function updateMe(userId: number, data: UpdateMeData) {
+  return prisma.user.update({
+    where: { id: userId },
+    data: { name: data.name, username: data.username },
+    select: publicUserSelect,
   });
 }

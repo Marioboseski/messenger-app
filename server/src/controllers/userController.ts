@@ -19,3 +19,10 @@ export async function getUserById(req: Request<{ id: string }>, res: Response) {
 
   res.json(user);
 }
+
+export async function updateMe(req: Request, res: Response) {
+  const { name, username } = req.body;
+
+  const user = await userService.updateMe(req.userId!, { name, username });
+  res.json(user);
+}
