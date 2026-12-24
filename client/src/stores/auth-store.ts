@@ -14,6 +14,7 @@ type AuthState = {
   accessToken: string | null;
   signIn: (session: AuthResponse) => Promise<void>;
   setTokens: (tokens: AuthTokens) => Promise<void>;
+  setUser: (user: User) => void;
   signOut: () => Promise<void>;
   restoreSession: () => Promise<void>;
 };
@@ -34,6 +35,8 @@ export const useAuthStore = create<AuthState>()((set) => ({
     await tokenStorage.setRefreshToken(refreshToken);
     set({ accessToken });
   },
+
+  setUser: (user) => set({ user }),
 
   signOut: async () => {
     const refreshToken = await tokenStorage.getRefreshToken();
