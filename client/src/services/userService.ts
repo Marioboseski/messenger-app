@@ -7,3 +7,5 @@ export const updateMe = (data: UpdateMeInput) =>
 
 export const searchUsers = (q: string) =>
   apiFetch<PublicProfile[]>(`/api/users/search?q=${encodeURIComponent(q)}`);
+
+export const getUserById = (id: number) => apiFetch<PublicProfile>(`/api/users/${id}`);

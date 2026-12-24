@@ -16,6 +16,17 @@ export default function AppLayout() {
           headerTintColor: colors.ink,
         }}
       />
+      <Stack.Screen
+        name="user/[id]"
+        options={{
+          headerShown: true,
+          title: "",
+          headerBackTitle: "Back",
+          headerShadowVisible: false,
+          headerStyle: { backgroundColor: colors.background },
+          headerTintColor: colors.ink,
+        }}
+      />
     </Stack>
   );
 }

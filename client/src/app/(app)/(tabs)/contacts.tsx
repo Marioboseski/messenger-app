@@ -1,4 +1,5 @@
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
+import { router } from "expo-router";
 import { useState } from "react";
 import { ActivityIndicator, FlatList, Text, View } from "react-native";
 
@@ -62,8 +63,12 @@ export default function ContactsScreen() {
               data={users ?? []}
               keyExtractor={(user) => String(user.id)}
               renderItem={({ item }) => (
-                // Opening contact info (GET /api/users/:id) comes in the next step.
-                <UserRow user={item} />
+                <UserRow
+                  user={item}
+                  onPress={() =>
+                    router.push({ pathname: "/user/[id]", params: { id: String(item.id) } })
+                  }
+                />
               )}
               ItemSeparatorComponent={() => <View className="ml-[76px] h-px bg-line" />}
               keyboardShouldPersistTaps="handled"
