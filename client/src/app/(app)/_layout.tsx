@@ -27,6 +27,7 @@ export default function AppLayout() {
           headerTintColor: colors.ink,
         }}
       />
+      <Stack.Screen name="chat/[id]" />
     </Stack>
   );
 }
