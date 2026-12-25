@@ -1,13 +1,6 @@
 import { prisma } from "../lib/prisma.js";
 import { publicUserSelect } from "../types/auth.js";
-
-const publicProfileSelect = {
-  id: true,
-  name: true,
-  username: true,
-  avatar: true,
-  lastSeenAt: true,
-} as const;
+import { publicProfileSelect } from "../types/user.js";
 
 const SEARCH_LIMIT = 20;
 

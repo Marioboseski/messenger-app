@@ -1,5 +1,6 @@
 import { prisma } from "../lib/prisma.js";
 import { AppError } from "../errors/AppError.js";
+import { publicProfileSelect } from "../types/user.js";
 
 export async function openDirectConversation(myId: number, otherUserId: number) {
   if (myId === otherUserId) {
@@ -42,4 +43,32 @@ export async function openDirectConversation(myId: number, otherUserId: number) 
 
     return { conversation, created: true };
   });
+}
+
+export async function getConversation(conversationId: number, myId: number) {
+  const conversation = await prisma.conversation.findFirst({
+    where: {
+      id: conversationId,
+      participations: { some: { userId: myId } },
+    },
+    select: {
+      id: true,
+      group: { select: { name: true, avatar: true } },
+      participations: {
+        select: { role: true, user: { select: publicProfileSelect } },
+        orderBy: { createdAt: "asc" },
+      },
+    },
+  });
+
+  if (!conversation) {
+    throw new AppError(404, "Conversation not found", "CONVERSATION_NOT_FOUND");
+  }
+
+  return {
+    id: conversation.id,
+    type: conversation.group ? "group" : "direct",
+    group: conversation.group,
+    participants: conversation.participations.map(({ role, user }) => ({ ...user, role })),
+  };
 }

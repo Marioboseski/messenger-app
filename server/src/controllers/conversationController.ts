@@ -12,3 +12,10 @@ export async function openDirectConversation(req: Request, res: Response) {
 
   res.status(created ? 201 : 200).json(conversation);
 }
+
+export async function getConversation(req: Request<{ id: string }>, res: Response) {
+  const conversationId = Number(req.params.id);
+
+  const conversation = await conversationService.getConversation(conversationId, req.userId!);
+  res.json(conversation);
+}
