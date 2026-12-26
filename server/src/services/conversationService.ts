@@ -72,3 +72,14 @@ export async function getConversation(conversationId: number, myId: number) {
     participants: conversation.participations.map(({ role, user }) => ({ ...user, role })),
   };
 }
+
+export async function assertParticipant(conversationId: number, userId: number) {
+  const participation = await prisma.conversationParticipation.findUnique({
+    where: { conversationId_userId: { conversationId, userId } },
+    select: { id: true },
+  });
+
+  if (!participation) {
+    throw new AppError(404, "Conversation not found", "CONVERSATION_NOT_FOUND");
+  }
+}
