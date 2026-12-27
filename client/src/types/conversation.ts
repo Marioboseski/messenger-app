@@ -4,6 +4,7 @@ export type ParticipantRole = "ADMIN" | "MEMBER";
 
 export type Participant = PublicProfile & {
   role: ParticipantRole;
+  lastReadMessageId: number | null;
 };
 
 export type Conversation = {

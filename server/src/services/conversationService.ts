@@ -55,7 +55,7 @@ export async function getConversation(conversationId: number, myId: number) {
       id: true,
       group: { select: { name: true, avatar: true } },
       participations: {
-        select: { role: true, user: { select: publicProfileSelect } },
+        select: { role: true, lastReadMessageId: true, user: { select: publicProfileSelect } },
         orderBy: { createdAt: "asc" },
       },
     },
@@ -69,7 +69,11 @@ export async function getConversation(conversationId: number, myId: number) {
     id: conversation.id,
     type: conversation.group ? "group" : "direct",
     group: conversation.group,
-    participants: conversation.participations.map(({ role, user }) => ({ ...user, role })),
+    participants: conversation.participations.map(({ role, lastReadMessageId, user }) => ({
+      ...user,
+      role,
+      lastReadMessageId,
+    })),
   };
 }
 

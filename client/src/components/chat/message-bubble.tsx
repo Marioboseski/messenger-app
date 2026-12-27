@@ -8,12 +8,12 @@ import type { ChatMessage } from "@/types/message";
 type MessageBubbleProps = {
   message: ChatMessage;
   isMine: boolean;
-  // Smaller gap between consecutive messages from the same person.
   isGrouped: boolean;
+  isRead?: boolean;
   onRetry?: (message: ChatMessage) => void;
 };
 
-function MessageMeta({ message }: { message: ChatMessage }) {
+function MessageMeta({ message, isRead }: { message: ChatMessage; isRead: boolean }) {
   if (message.status === "sending") {
     return (
       <View className="mx-1 mt-1 flex-row items-center gap-1">
@@ -36,10 +36,21 @@ function MessageMeta({ message }: { message: ChatMessage }) {
     );
   }
 
-  return <Text className="mx-1 mt-1 text-[11px] text-muted">{formatTime(message.createdAt)}</Text>;
+  return (
+    <Text className="mx-1 mt-1 text-[11px] text-muted">
+      {formatTime(message.createdAt)}
+      {isRead && <Text className="font-medium text-primary"> · Read</Text>}
+    </Text>
+  );
 }
 
-export function MessageBubble({ message, isMine, isGrouped, onRetry }: MessageBubbleProps) {
+export function MessageBubble({
+  message,
+  isMine,
+  isGrouped,
+  isRead = false,
+  onRetry,
+}: MessageBubbleProps) {
   const isFailed = message.status === "failed";
 
   return (
@@ -58,7 +69,7 @@ export function MessageBubble({ message, isMine, isGrouped, onRetry }: MessageBu
           {message.body}
         </Text>
       </View>
-      <MessageMeta message={message} />
+      <MessageMeta message={message} isRead={isRead} />
     </Pressable>
   );
 }

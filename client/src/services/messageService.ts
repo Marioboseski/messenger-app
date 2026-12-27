@@ -10,3 +10,9 @@ export const sendMessage = (conversationId: number, body: string) =>
     method: "POST",
     body: JSON.stringify({ body }),
   });
+
+export const markAsRead = (conversationId: number, messageId: number) =>
+  apiFetch<void>(`/api/conversations/${conversationId}/messages/read`, {
+    method: "POST",
+    body: JSON.stringify({ messageId }),
+  });

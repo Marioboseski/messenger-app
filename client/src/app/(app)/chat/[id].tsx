@@ -87,6 +87,7 @@ export default function ChatScreen() {
     queryKey: ["conversations", conversationId],
     queryFn: () => getConversation(conversationId),
     enabled: isValidId,
+    refetchInterval: 3000,
   });
 
   const notFound = !isValidId || (error instanceof ApiError && error.status === 404);
@@ -119,6 +120,11 @@ export default function ChatScreen() {
   }
 
   const { avatarId, title, subtitle, otherUserId } = getChatTitle(conversation, myId);
+  // Read receipts are shown in 1:1 chats only ("Seen by" for groups can come later).
+  const readByOtherUpTo =
+    conversation.type === "direct"
+      ? (conversation.participants.find((p) => p.id !== myId)?.lastReadMessageId ?? null)
+      : null;
 
   return (
     <SafeAreaView edges={["top", "bottom"]} className="flex-1 bg-surface">
@@ -159,6 +165,7 @@ export default function ChatScreen() {
             emptyTitle={title}
             listRef={listRef}
             onRetry={handleRetry}
+            readByOtherUpTo={readByOtherUpTo}
           />
         </View>
 

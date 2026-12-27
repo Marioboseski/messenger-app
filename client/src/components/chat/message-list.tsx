@@ -5,6 +5,7 @@ import { DaySeparator } from "@/components/chat/day-separator";
 import { MessageBubble } from "@/components/chat/message-bubble";
 import { EmptyState } from "@/components/ui/empty-state";
 import { colors } from "@/constants/colors";
+import { useMarkAsRead } from "@/hooks/use-mark-as-read";
 import { useMessages } from "@/hooks/use-messages";
 import { isSameDay } from "@/lib/format-date";
 import type { ChatMessage } from "@/types/message";
@@ -17,11 +18,26 @@ type MessageListProps = {
   emptyTitle: string;
   listRef: RefObject<FlatList<ChatMessage> | null>;
   onRetry: (message: ChatMessage) => void;
+  readByOtherUpTo: number | null;
 };
 
-export function MessageList({ conversationId, myId, emptyTitle, listRef, onRetry }: MessageListProps) {
+export function MessageList({
+  conversationId,
+  myId,
+  emptyTitle,
+  listRef,
+  onRetry,
+  readByOtherUpTo,
+}: MessageListProps) {
   const { messages, isPending, isError, hasNextPage, isFetchingNextPage, fetchNextPage } =
     useMessages(conversationId);
+
+  useMarkAsRead(conversationId, myId, messages);
+
+  const lastReadMineId =
+    readByOtherUpTo === null
+      ? undefined
+      : messages.find((m) => m.senderId === myId && m.id > 0 && m.id <= readByOtherUpTo)?.id;
 
   if (isPending) {
     return (
@@ -73,6 +89,7 @@ export function MessageList({ conversationId, myId, emptyTitle, listRef, onRetry
               message={item}
               isMine={item.senderId === myId}
               isGrouped={isGrouped}
+              isRead={item.id === lastReadMineId}
               onRetry={onRetry}
             />
           </View>
