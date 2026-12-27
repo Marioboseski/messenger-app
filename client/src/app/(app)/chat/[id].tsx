@@ -12,6 +12,7 @@ import {
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
+import { MessageList } from "@/components/chat/message-list";
 import { Avatar } from "@/components/ui/avatar";
 import { EmptyState } from "@/components/ui/empty-state";
 import { colors } from "@/constants/colors";
@@ -132,13 +133,8 @@ export default function ChatScreen() {
         className="flex-1"
         behavior={Platform.OS === "ios" ? "padding" : undefined}
       >
-        {/* Messages come with the Messages API (next step). */}
         <View className="flex-1 bg-[#ECE9E2]">
-          <EmptyState
-            icon={{ ios: "hand.wave", android: "waving_hand", web: "waving_hand" }}
-            title="No messages yet"
-            description={`Say hi to ${title}.`}
-          />
+          <MessageList conversationId={conversation.id} myId={myId} emptyTitle={title} />
         </View>
 
         {/* Input bar from the design. Sending is wired up with the Messages API. */}
