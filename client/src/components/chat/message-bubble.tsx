@@ -1,27 +1,64 @@
-import { Text, View } from "react-native";
+import { SymbolView } from "expo-symbols";
+import { Pressable, Text, View } from "react-native";
 
+import { colors } from "@/constants/colors";
 import { formatTime } from "@/lib/format-date";
-import type { Message } from "@/types/message";
+import type { ChatMessage } from "@/types/message";
 
 type MessageBubbleProps = {
-  message: Message;
+  message: ChatMessage;
   isMine: boolean;
+  // Smaller gap between consecutive messages from the same person.
   isGrouped: boolean;
+  onRetry?: (message: ChatMessage) => void;
 };
 
-export function MessageBubble({ message, isMine, isGrouped }: MessageBubbleProps) {
+function MessageMeta({ message }: { message: ChatMessage }) {
+  if (message.status === "sending") {
+    return (
+      <View className="mx-1 mt-1 flex-row items-center gap-1">
+        <SymbolView name={{ ios: "clock", android: "schedule", web: "schedule" }} tintColor={colors.muted} size={11} />
+        <Text className="text-[11px] text-muted">Sending…</Text>
+      </View>
+    );
+  }
+
+  if (message.status === "failed") {
+    return (
+      <View className="mx-1 mt-1 flex-row items-center gap-1">
+        <SymbolView
+          name={{ ios: "exclamationmark.circle.fill", android: "error", web: "error" }}
+          tintColor={colors.danger}
+          size={12}
+        />
+        <Text className="text-[11px] font-medium text-red-700">Not sent · Tap to retry</Text>
+      </View>
+    );
+  }
+
+  return <Text className="mx-1 mt-1 text-[11px] text-muted">{formatTime(message.createdAt)}</Text>;
+}
+
+export function MessageBubble({ message, isMine, isGrouped, onRetry }: MessageBubbleProps) {
+  const isFailed = message.status === "failed";
+
   return (
-    <View className={`${isGrouped ? "mt-1" : "mt-3"} ${isMine ? "items-end" : "items-start"}`}>
+    <Pressable
+      disabled={!isFailed}
+      onPress={() => onRetry?.(message)}
+      accessibilityRole={isFailed ? "button" : undefined}
+      className={`${isGrouped ? "mt-1" : "mt-3"} ${isMine ? "items-end" : "items-start"}`}
+    >
       <View
         className={`max-w-[80%] rounded-2xl px-4 py-2.5 ${
           isMine ? "rounded-br-md bg-primary" : "rounded-bl-md border border-line bg-surface"
-        }`}
+        } ${message.status === "sending" ? "opacity-70" : ""} ${isFailed ? "opacity-60" : ""}`}
       >
         <Text className={`text-base leading-6 ${isMine ? "text-white" : "text-ink"}`}>
           {message.body}
         </Text>
       </View>
-      <Text className="mx-1 mt-1 text-[11px] text-muted">{formatTime(message.createdAt)}</Text>
-    </View>
+      <MessageMeta message={message} />
+    </Pressable>
   );
 }

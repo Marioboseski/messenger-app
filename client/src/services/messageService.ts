@@ -1,6 +1,12 @@
 import { apiFetch } from "@/lib/api-client";
-import type { MessagesPage } from "@/types/message";
+import type { Message, MessagesPage } from "@/types/message";
 
 export const getMessages = (conversationId: number, cursor?: number) =>
   apiFetch<MessagesPage>(`/api/conversations/${conversationId}/messages${cursor ? `?cursor=${cursor}` : ""}`,
   );
+
+export const sendMessage = (conversationId: number, body: string) =>
+  apiFetch<Message>(`/api/conversations/${conversationId}/messages`, {
+    method: "POST",
+    body: JSON.stringify({ body }),
+  });

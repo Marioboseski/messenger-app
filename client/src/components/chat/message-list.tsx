@@ -1,3 +1,4 @@
+import type { RefObject } from "react";
 import { ActivityIndicator, FlatList, Text, View } from "react-native";
 
 import { DaySeparator } from "@/components/chat/day-separator";
@@ -6,6 +7,7 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { colors } from "@/constants/colors";
 import { useMessages } from "@/hooks/use-messages";
 import { isSameDay } from "@/lib/format-date";
+import type { ChatMessage } from "@/types/message";
 
 const GROUP_WINDOW_MS = 5 * 60 * 1000;
 
@@ -13,9 +15,11 @@ type MessageListProps = {
   conversationId: number;
   myId: number;
   emptyTitle: string;
+  listRef: RefObject<FlatList<ChatMessage> | null>;
+  onRetry: (message: ChatMessage) => void;
 };
 
-export function MessageList({ conversationId, myId, emptyTitle }: MessageListProps) {
+export function MessageList({ conversationId, myId, emptyTitle, listRef, onRetry }: MessageListProps) {
   const { messages, isPending, isError, hasNextPage, isFetchingNextPage, fetchNextPage } =
     useMessages(conversationId);
 
@@ -49,6 +53,7 @@ export function MessageList({ conversationId, myId, emptyTitle }: MessageListPro
 
   return (
     <FlatList
+      ref={listRef}
       inverted
       data={messages}
       keyExtractor={(message) => String(message.id)}
@@ -64,7 +69,12 @@ export function MessageList({ conversationId, myId, emptyTitle }: MessageListPro
         return (
           <View>
             {isFirstOfDay && <DaySeparator date={item.createdAt} />}
-            <MessageBubble message={item} isMine={item.senderId === myId} isGrouped={isGrouped} />
+            <MessageBubble
+              message={item}
+              isMine={item.senderId === myId}
+              isGrouped={isGrouped}
+              onRetry={onRetry}
+            />
           </View>
         );
       }}

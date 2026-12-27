@@ -4,8 +4,12 @@ export type Message = {
   senderId: number | null;
   createdAt: string;
 };
- 
+
+export type ChatMessage = Message & {
+  status?: "sending" | "failed";
+};
+
 export type MessagesPage = {
-  messages: Message[];
+  messages: ChatMessage[];
   nextCursor: number | null;
 };

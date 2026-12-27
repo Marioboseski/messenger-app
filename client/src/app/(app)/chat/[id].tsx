@@ -1,25 +1,29 @@
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { router, useLocalSearchParams } from "expo-router";
 import { SymbolView } from "expo-symbols";
+import { useRef } from "react";
 import {
   ActivityIndicator,
+  FlatList,
   KeyboardAvoidingView,
   Platform,
   Pressable,
   Text,
-  TextInput,
   View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
+import { MessageInput } from "@/components/chat/message-input";
 import { MessageList } from "@/components/chat/message-list";
 import { Avatar } from "@/components/ui/avatar";
 import { EmptyState } from "@/components/ui/empty-state";
 import { colors } from "@/constants/colors";
 import { ApiError } from "@/lib/api-error";
+import { removeFailedMessage, useSendMessage } from "@/hooks/use-send-message";
 import { getConversation } from "@/services/conversationService";
 import { useAuthStore } from "@/stores/auth-store";
 import type { Conversation } from "@/types/conversation";
+import type { ChatMessage } from "@/types/message";
 
 function getChatTitle(conversation: Conversation, myId: number) {
   if (conversation.type === "group" && conversation.group) {
@@ -63,6 +67,21 @@ export default function ChatScreen() {
   const conversationId = Number(id);
   const isValidId = Number.isInteger(conversationId) && conversationId > 0;
   const myId = useAuthStore((state) => state.user?.id);
+  const queryClient = useQueryClient();
+  const listRef = useRef<FlatList<ChatMessage>>(null);
+  // Hooks must run on every render, so they come before the early returns below.
+  const { mutate: send } = useSendMessage(conversationId, myId ?? 0);
+
+  const handleSend = (body: string) => {
+    send(body);
+    // Jump to the newest message (offset 0 is the bottom of the inverted list).
+    listRef.current?.scrollToOffset({ offset: 0, animated: true });
+  };
+
+  const handleRetry = (message: ChatMessage) => {
+    removeFailedMessage(queryClient, conversationId, message.id);
+    handleSend(message.body);
+  };
 
   const { data: conversation, isPending, error } = useQuery({
     queryKey: ["conversations", conversationId],
@@ -134,25 +153,16 @@ export default function ChatScreen() {
         behavior={Platform.OS === "ios" ? "padding" : undefined}
       >
         <View className="flex-1 bg-[#ECE9E2]">
-          <MessageList conversationId={conversation.id} myId={myId} emptyTitle={title} />
+          <MessageList
+            conversationId={conversation.id}
+            myId={myId}
+            emptyTitle={title}
+            listRef={listRef}
+            onRetry={handleRetry}
+          />
         </View>
 
-        {/* Input bar from the design. Sending is wired up with the Messages API. */}
-        <View className="flex-row items-center gap-2 border-t border-line bg-surface px-3 py-2">
-          <TextInput
-            editable={false}
-            placeholder="Message"
-            placeholderTextColor="#9A968D"
-            className="h-11 flex-1 rounded-full bg-background px-4 text-base text-ink"
-          />
-          <View className="h-11 w-11 items-center justify-center rounded-full bg-primary opacity-50">
-            <SymbolView
-              name={{ ios: "paperplane.fill", android: "send", web: "send" }}
-              tintColor="#FFFFFF"
-              size={18}
-            />
-          </View>
-        </View>
+        <MessageInput onSend={handleSend} />
       </KeyboardAvoidingView>
     </SafeAreaView>
   );
