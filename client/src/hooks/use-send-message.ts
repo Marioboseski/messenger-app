@@ -1,6 +1,6 @@
 import { useMutation, useQueryClient, type InfiniteData } from "@tanstack/react-query";
 
-import { messagesQueryKey } from "@/hooks/use-messages";
+import { messagesQueryKey, sendMessageMutationKey } from "@/hooks/use-messages";
 import { sendMessage } from "@/services/messageService";
 import type { ChatMessage, MessagesPage } from "@/types/message";
 
@@ -19,6 +19,7 @@ export function useSendMessage(conversationId: number, myId: number) {
   const queryKey = messagesQueryKey(conversationId);
 
   return useMutation({
+    mutationKey: sendMessageMutationKey(conversationId),
     mutationFn: (body: string) => sendMessage(conversationId, body),
 
     onMutate: async (body) => {
