@@ -6,11 +6,20 @@ import { colors } from "@/constants/colors";
 type SearchFieldProps = Omit<TextInputProps, "value" | "onChangeText"> & {
   value: string;
   onChangeText: (text: string) => void;
+  // "outlined" (white with a border, Contacts) or "filled" (beige, Messages, like the design).
+  variant?: "outlined" | "filled";
 };
 
-export function SearchField({ value, onChangeText, ...inputProps }: SearchFieldProps) {
+export function SearchField({
+  value,
+  onChangeText,
+  variant = "outlined",
+  ...inputProps
+}: SearchFieldProps) {
+  const look = variant === "filled" ? "bg-[#EAE6DD]" : "border border-line bg-surface";
+
   return (
-    <View className="h-12 flex-row items-center gap-2 rounded-2xl border border-line bg-surface px-4">
+    <View className={`h-12 flex-row items-center gap-2 rounded-2xl px-4 ${look}`}>
       <SymbolView
         name={{ ios: "magnifyingglass", android: "search", web: "search" }}
         tintColor={colors.muted}

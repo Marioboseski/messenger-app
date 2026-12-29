@@ -17,3 +17,18 @@ export function formatDayLabel(iso: string) {
   if (date.toDateString() === yesterday.toDateString()) return "Yesterday";
   return date.toLocaleDateString([], { day: "numeric", month: "short", year: "numeric" });
 }
+
+export function formatListTime(iso: string) {
+  const date = new Date(iso);
+  const now = new Date();
+  const yesterday = new Date();
+  yesterday.setDate(now.getDate() - 1);
+  const weekAgo = new Date();
+  weekAgo.setDate(now.getDate() - 6);
+  weekAgo.setHours(0, 0, 0, 0);
+
+  if (date.toDateString() === now.toDateString()) return formatTime(iso);
+  if (date.toDateString() === yesterday.toDateString()) return "Yesterday";
+  if (date >= weekAgo) return date.toLocaleDateString([], { weekday: "short" });
+  return date.toLocaleDateString([], { day: "numeric", month: "short" });
+}

@@ -1,5 +1,6 @@
 import { useMutation, useQueryClient, type InfiniteData } from "@tanstack/react-query";
 
+import { conversationsQueryKey } from "@/hooks/use-conversations";
 import { messagesQueryKey, sendMessageMutationKey } from "@/hooks/use-messages";
 import { sendMessage } from "@/services/messageService";
 import type { ChatMessage, MessagesPage } from "@/types/message";
@@ -43,6 +44,7 @@ export function useSendMessage(conversationId: number, myId: number) {
     },
 
     onSuccess: (saved, _body, context) => {
+      queryClient.invalidateQueries({ queryKey: conversationsQueryKey });
       queryClient.setQueryData<MessagesCache>(queryKey, (cache) =>
         mapMessages(cache, (messages) => {
           const alreadyThere = messages.some((m) => m.id === saved.id);

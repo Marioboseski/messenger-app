@@ -1,3 +1,4 @@
+import type { Message } from "@/types/message";
 import type { PublicProfile } from "@/types/user";
 
 export type ParticipantRole = "ADMIN" | "MEMBER";
@@ -12,4 +13,13 @@ export type Conversation = {
   type: "direct" | "group";
   group: { name: string; avatar: string | null } | null;
   participants: Participant[];
+};
+
+export type ConversationListItem = {
+  id: number;
+  type: "direct" | "group";
+  group: { name: string; avatar: string | null } | null;
+  otherUser: PublicProfile | null;
+  lastMessage: Message;
+  unreadCount: number;
 };
