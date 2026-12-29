@@ -19,3 +19,8 @@ export async function getConversation(req: Request<{ id: string }>, res: Respons
   const conversation = await conversationService.getConversation(conversationId, req.userId!);
   res.json(conversation);
 }
+
+export async function getConversations(req: Request, res: Response) {
+  const conversations = await conversationService.getConversations(req.userId!);
+  res.json(conversations);
+}

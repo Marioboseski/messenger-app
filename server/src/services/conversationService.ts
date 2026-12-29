@@ -87,3 +87,52 @@ export async function assertParticipant(conversationId: number, userId: number) 
     throw new AppError(404, "Conversation not found", "CONVERSATION_NOT_FOUND");
   }
 }
+
+export async function getConversations(myId: number) {
+  const participations = await prisma.conversationParticipation.findMany({
+    where: {
+      userId: myId,
+      conversation: { lastMessageId: { not: null } },
+    },
+    orderBy: { conversation: { lastMessageId: "desc" } },
+    select: {
+      conversation: {
+        select: {
+          id: true,
+          group: { select: { name: true, avatar: true } },
+          lastMessage: { select: { id: true, body: true, senderId: true, createdAt: true } },
+          participations: {
+            where: { userId: { not: myId } },
+            take: 1,
+            select: { user: { select: publicProfileSelect } },
+          },
+        },
+      },
+    },
+  });
+
+  const unreadCounts = await countUnread(myId);
+
+  return participations.map(({ conversation }) => ({
+    id: conversation.id,
+    type: conversation.group ? "group" : "direct",
+    group: conversation.group,
+    otherUser: conversation.group ? null : (conversation.participations[0]?.user ?? null),
+    lastMessage: conversation.lastMessage,
+    unreadCount: unreadCounts.get(conversation.id) ?? 0,
+  }));
+}
+async function countUnread(myId: number) {
+  const rows = await prisma.$queryRaw<{ conversationId: number; unread: bigint }[]>`
+    SELECT cp.conversation_id AS conversationId, COUNT(m.id) AS unread
+    FROM conversation_participation cp
+    JOIN messages m
+      ON m.conversation_id = cp.conversation_id
+     AND m.id > COALESCE(cp.last_read_message_id, 0)
+     AND (m.sender_id IS NULL OR m.sender_id <> cp.user_id)
+    WHERE cp.user_id = ${myId}
+    GROUP BY cp.conversation_id
+  `;
+
+  return new Map(rows.map((row) => [Number(row.conversationId), Number(row.unread)]));
+}
