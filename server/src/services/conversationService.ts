@@ -92,13 +92,14 @@ export async function getConversations(myId: number) {
   const participations = await prisma.conversationParticipation.findMany({
     where: {
       userId: myId,
-      conversation: { lastMessageId: { not: null } },
+      conversation: { OR: [{ lastMessageId: { not: null } }, { group: { isNot: null } }] },
     },
-    orderBy: { conversation: { lastMessageId: "desc" } },
+    orderBy: { conversation: { updatedAt: "desc" } },
     select: {
       conversation: {
         select: {
           id: true,
+          updatedAt: true,
           group: { select: { name: true, avatar: true } },
           lastMessage: { select: { id: true, body: true, senderId: true, createdAt: true } },
           participations: {
@@ -119,6 +120,7 @@ export async function getConversations(myId: number) {
     group: conversation.group,
     otherUser: conversation.group ? null : (conversation.participations[0]?.user ?? null),
     lastMessage: conversation.lastMessage,
+    lastActivityAt: conversation.updatedAt,
     unreadCount: unreadCounts.get(conversation.id) ?? 0,
   }));
 }

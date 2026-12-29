@@ -18,8 +18,11 @@ export function ConversationRow({ conversation, myId, onPress }: ConversationRow
   const name = getConversationName(conversation);
   const { lastMessage, unreadCount } = conversation;
   const hasUnread = unreadCount > 0;
-  const preview = lastMessage.senderId === myId ? `You: ${lastMessage.body}` : lastMessage.body;
-  // A person keeps their avatar color everywhere; a group uses its conversation id.
+  const preview = !lastMessage
+    ? "Group created"
+    : lastMessage.senderId === myId
+      ? `You: ${lastMessage.body}`
+      : lastMessage.body;
   const avatarId = conversation.otherUser?.id ?? conversation.id;
 
   return (
@@ -37,7 +40,7 @@ export function ConversationRow({ conversation, myId, onPress }: ConversationRow
             {name}
           </Text>
           <Text className={`text-xs ${hasUnread ? "font-semibold text-primary" : "text-muted"}`}>
-            {formatListTime(lastMessage.createdAt)}
+            {formatListTime(lastMessage?.createdAt ?? conversation.lastActivityAt)}
           </Text>
         </View>
 

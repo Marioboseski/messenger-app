@@ -20,6 +20,8 @@ export type ConversationListItem = {
   type: "direct" | "group";
   group: { name: string; avatar: string | null } | null;
   otherUser: PublicProfile | null;
-  lastMessage: Message;
+  // null for a new group nobody has written in yet
+  lastMessage: Message | null;
+  lastActivityAt: string;
   unreadCount: number;
 };
